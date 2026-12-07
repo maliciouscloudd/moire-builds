@@ -1,0 +1,38 @@
+name: build
+on:
+  workflow_dispatch:
+    inputs:
+      main:
+        description: Source file to compile
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MinGW-w64
+        run: sudo apt-get update -y && sudo apt-get install -y mingw-w64
+      - name: Compile
+        env:
+          MAIN: ${{ github.event.inputs.main }}
+        run: |
+          set -e
+          case "$MAIN" in
+            ""|*[!A-Za-z0-9._/-]*|*..*|.github/*) echo "Bad file name"; exit 1 ;;
+          esac
+          case "$MAIN" in
+            *.cpp|*.cc|*.cxx) CC=x86_64-w64-mingw32-g++ ;;
+            *) CC=x86_64-w64-mingw32-gcc ;;
+          esac
+          mkdir -p out
+          $CC -O2 -static -o out/program.exe "$MAIN"
+          test -f out/program.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exe
+          path: out/program.exe
+          if-no-files-found: error
