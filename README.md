@@ -10,7 +10,6 @@ About Moire
 
 Moire is an AI-powered workspace for creating and working with software. moire-builds supports its executable-building capabilities.
 
-Links
+Moire Site
 
 * Moire: https://moireai.pages.dev/
-* Repository: https://github.com/
